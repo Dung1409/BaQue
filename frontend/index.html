@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Ecom Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="decor decor-a"></div>
+    <div class="decor decor-b"></div>
+
+    <main class="page">
+      <header class="hero">
+        <div>
+          <p class="badge">AI Ecommerce Console</p>
+          <h1>Realtime Product Intelligence</h1>
+          <p class="subtitle">HTML/CSS/JS dashboard cho products, recommendation va chat. Truc tiep goi backend API va hien thi ket qua theo thoi gian thuc.</p>
+        </div>
+        <div class="hero-meta">
+          <p><span>Backend</span> http://localhost:8000</p>
+          <p><span>Frontend</span> http://localhost:5173</p>
+          <p><span>Stack</span> Django + MySQL + Neo4j</p>
+        </div>
+      </header>
+
+      <section class="grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>Products</h2>
+            <p>Danh sach catalog hien tai</p>
+          </div>
+          <button id="refreshProducts" class="btn">Tai danh sach</button>
+          <ul id="productsList" class="list"></ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Recommend</h2>
+            <p>Goi y theo hanh vi user</p>
+          </div>
+          <form id="recommendForm" class="form">
+            <label>
+              User ID
+              <input id="recommendUserId" value="demo-user" required />
+            </label>
+            <label>
+              Top K
+              <input id="recommendTopK" type="number" min="1" max="20" value="5" required />
+            </label>
+            <button class="btn" type="submit">Lay goi y</button>
+          </form>
+          <p id="recommendNotice" class="notice"></p>
+          <ul id="recommendList" class="list"></ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Chat</h2>
+            <p>Hoi dap + goi y theo nhu cau</p>
+          </div>
+          <form id="chatForm" class="form">
+            <label>
+              User ID
+              <input id="chatUserId" value="demo-user" required />
+            </label>
+            <label>
+              Cau hoi
+              <textarea id="chatQuestion" rows="3" required>Toi can goi y laptop hoc AI</textarea>
+            </label>
+            <button class="btn" type="submit">Gui chat</button>
+          </form>
+          <p id="chatAnswer" class="answer"></p>
+          <p id="chatNotice" class="notice"></p>
+          <ul id="chatSuggestions" class="list"></ul>
+          <details class="details">
+            <summary>Ngu canh truy xuat</summary>
+            <pre id="chatContexts" class="output"></pre>
+          </details>
+        </article>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

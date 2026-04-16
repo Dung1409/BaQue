@@ -1,0 +1,108 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ai_ecom_mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ai_ecom}
+      MYSQL_USER: ${MYSQL_USER:-ai_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ai_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  redis:
+    image: redis:7
+    container_name: ai_ecom_redis
+    ports:
+      - "6379:6379"
+
+  neo4j:
+    image: neo4j:5
+    container_name: ai_ecom_neo4j
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-password}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_AI_DEPS: ${INSTALL_AI_DEPS:-false}
+    container_name: ai_ecom_backend
+    env_file:
+      - .env
+    environment:
+      MYSQL_HOST: mysql
+      REDIS_CACHE_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      NEO4J_URI: bolt://neo4j:7687
+    depends_on:
+      - mysql
+      - redis
+      - neo4j
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+
+  celery_worker:
+    build:
+      context: ./backend
+      args:
+        INSTALL_AI_DEPS: ${INSTALL_AI_DEPS:-false}
+    container_name: ai_ecom_celery_worker
+    command: celery -A ai_ecom worker -l info
+    env_file:
+      - .env
+    environment:
+      MYSQL_HOST: mysql
+      REDIS_CACHE_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      NEO4J_URI: bolt://neo4j:7687
+    depends_on:
+      - backend
+      - redis
+    volumes:
+      - ./backend:/app
+
+  celery_beat:
+    build:
+      context: ./backend
+      args:
+        INSTALL_AI_DEPS: ${INSTALL_AI_DEPS:-false}
+    container_name: ai_ecom_celery_beat
+    command: celery -A ai_ecom beat -l info
+    env_file:
+      - .env
+    environment:
+      MYSQL_HOST: mysql
+      REDIS_CACHE_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      NEO4J_URI: bolt://neo4j:7687
+    depends_on:
+      - backend
+      - redis
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: ai_ecom_frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  mysql_data:
+  neo4j_data:
