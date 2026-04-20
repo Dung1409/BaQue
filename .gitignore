@@ -1,0 +1,39 @@
+.venv/
+.venv312/
+venv/
+env/
+
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+*.log
+
+.env
+.env.*
+!.env.example
+
+# SQLite local databases
+db.sqlite3
+*/db.sqlite3
+data/admin.sqlite3
+
+# Neo4j local workspace data
+.neo4j/
+
+# Generated ML/data artifacts
+artifacts/ml/
+data/processed/
+data/raw/data_user500.csv
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
